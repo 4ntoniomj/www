@@ -1,0 +1,1039 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Antonio Madrid Jaén, técnico de sistemas y redes. Sistemas sólidos. Ideas que escalan.">
+<title>4sys.me</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500&family=Martian+Mono:wght@300;400;600&display=swap">
+<style>
+/* ============================================================
+   4sys.me — tokens
+   Diseño dark-first: :root define la paleta oscura completa.
+   El modo claro se define en los dos bloques de override.
+   ============================================================ */
+
+@property --ang { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+
+:root {
+  /* paleta de marca */
+  --obsidian: #0B0F19;
+  --slate:    #1E293B;
+  --iris:     #4F46E5;
+  --lime:     #CCFF00;
+  --mist:     #F8FAFC;
+
+  /* roles — modo oscuro (por defecto) */
+  --bg:            var(--obsidian);
+  --bg-raised:     #10151F;
+  --surface:       #141B2A;
+  --surface-hi:    var(--slate);
+  --border:        rgba(248, 250, 252, .09);
+  --border-hi:     rgba(248, 250, 252, .18);
+  --text:          var(--mist);
+  --text-muted:    #94A3B8;
+  --text-faint:    #64748B;
+  --primary:       var(--iris);
+  --primary-soft:  rgba(79, 70, 229, .22);
+  --accent:        var(--lime);
+  --accent-ink:    var(--lime);
+  --accent-soft:   rgba(204, 255, 0, .12);
+  --on-accent:     var(--obsidian);
+  --grid:          rgba(248, 250, 252, .045);
+  --glow:          rgba(79, 70, 229, .30);
+  --shadow:        0 24px 60px -30px rgba(0, 0, 0, .85);
+
+  /* tipografía */
+  --font-display: "Martian Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --font-body:    "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* ritmo */
+  --gutter: clamp(1.25rem, 5vw, 4rem);
+  --measure: 62ch;
+  --radius: 6px;
+  --ease: cubic-bezier(.22, .61, .36, 1);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg:           var(--mist);
+    --bg-raised:    #FFFFFF;
+    --surface:      #FFFFFF;
+    --surface-hi:   #EEF2F8;
+    --border:       rgba(11, 15, 25, .10);
+    --border-hi:    rgba(11, 15, 25, .20);
+    --text:         var(--obsidian);
+    --text-muted:   #475569;
+    --text-faint:   #64748B;
+    --primary:      var(--iris);
+    --primary-soft: rgba(79, 70, 229, .14);
+    --accent:       var(--lime);
+    --accent-ink:   #4A5E00;
+    --accent-soft:  rgba(204, 255, 0, .30);
+    --on-accent:    var(--obsidian);
+    --grid:         rgba(11, 15, 25, .05);
+    --glow:         rgba(79, 70, 229, .16);
+    --shadow:       0 24px 60px -34px rgba(11, 15, 25, .30);
+  }
+}
+
+:root[data-theme="light"] {
+  --bg:           var(--mist);
+  --bg-raised:    #FFFFFF;
+  --surface:      #FFFFFF;
+  --surface-hi:   #EEF2F8;
+  --border:       rgba(11, 15, 25, .10);
+  --border-hi:    rgba(11, 15, 25, .20);
+  --text:         var(--obsidian);
+  --text-muted:   #475569;
+  --text-faint:   #64748B;
+  --primary:      var(--iris);
+  --primary-soft: rgba(79, 70, 229, .14);
+  --accent:       var(--lime);
+  --accent-ink:   #4A5E00;
+  --accent-soft:  rgba(204, 255, 0, .30);
+  --on-accent:    var(--obsidian);
+  --grid:         rgba(11, 15, 25, .05);
+  --glow:         rgba(79, 70, 229, .16);
+  --shadow:       0 24px 60px -34px rgba(11, 15, 25, .30);
+}
+
+/* ============================================================
+   base
+   ============================================================ */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: clamp(1rem, .96rem + .2vw, 1.0625rem);
+  font-weight: 300;
+  line-height: 1.65;
+  letter-spacing: .003em;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* retícula técnica de fondo, muy tenue, con desvanecido radial */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, var(--grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+  background-size: 72px 72px;
+  -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 10%, transparent 78%);
+          mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 10%, transparent 78%);
+}
+
+/* resplandor índigo detrás del hero */
+body::after {
+  content: "";
+  position: fixed;
+  top: -22vh;
+  left: 50%;
+  width: min(1100px, 130vw);
+  height: min(720px, 80vh);
+  transform: translateX(-50%);
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, var(--glow) 0%, transparent 68%);
+  filter: blur(20px);
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+  margin: 0;
+}
+
+p { margin: 0; }
+a { color: inherit; }
+
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 1180px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.mono {
+  font-family: var(--font-display);
+  font-size: .6875rem;
+  font-weight: 400;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.skip {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+}
+.skip:focus {
+  left: var(--gutter);
+  top: .75rem;
+  z-index: 100;
+  padding: .5rem .9rem;
+  background: var(--accent);
+  color: var(--on-accent);
+  border-radius: var(--radius);
+}
+
+/* ============================================================
+   navegación
+   ============================================================ */
+
+.nav {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 50;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid transparent;
+  background: transparent;
+  transition: background .45s var(--ease), border-color .45s var(--ease), backdrop-filter .45s var(--ease);
+}
+.nav.is-stuck {
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+          backdrop-filter: blur(14px) saturate(1.4);
+  border-bottom-color: var(--border);
+}
+.nav .wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  font-family: var(--font-display);
+  font-size: .9375rem;
+  font-weight: 600;
+  letter-spacing: -.03em;
+  text-decoration: none;
+}
+/* el logotipo es UN solo hijo del flex, para que el gap no parta "4sys" de ".me" */
+.brand-word { white-space: nowrap; }
+.brand-mark {
+  width: 9px;
+  height: 9px;
+  flex: none;
+  background: var(--accent);
+  box-shadow: 0 0 0 0 var(--accent-soft);
+  animation: pulse 3.6s var(--ease) infinite;
+}
+@keyframes pulse {
+  0%, 70%, 100% { box-shadow: 0 0 0 0 var(--accent-soft); }
+  35%           { box-shadow: 0 0 0 7px transparent; }
+}
+.brand-dim { color: var(--text-faint); font-weight: 300; }
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+}
+
+.nav-link {
+  position: relative;
+  padding: .45rem .2rem;
+  color: var(--text-muted);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color .3s var(--ease);
+}
+
+/* "Servicios" todavía no tiene página: se muestra, pero no navega */
+.nav-soon {
+  color: var(--text-faint);
+  cursor: default;
+}
+.nav-soon i {
+  margin-left: .45rem;
+  padding: .1rem .32rem;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  font-style: normal;
+  font-size: .85em;
+  letter-spacing: .1em;
+}
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: .2rem;
+  width: 100%;
+  height: 1px;
+  background: var(--accent-ink);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .4s var(--ease);
+}
+a.nav-link:hover, a.nav-link:focus-visible { color: var(--text); }
+a.nav-link:hover::after, a.nav-link:focus-visible::after { transform: scaleX(1); }
+
+/* la barra se adelgaza antes de que los enlaces se toquen entre sí */
+@media (max-width: 780px) {
+  .nav-right { gap: .95rem; }
+  .nav-right .mono { font-size: .625rem; letter-spacing: .09em; }
+  .nav-soon i { display: none; }
+}
+@media (max-width: 560px) {
+  .nav-hide-sm { display: none; }
+  .nav-right { gap: 1.1rem; }
+}
+
+.theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color .3s var(--ease), border-color .3s var(--ease), background .3s var(--ease);
+}
+.theme-toggle:hover {
+  color: var(--text);
+  border-color: var(--border-hi);
+  background: var(--surface);
+}
+.theme-toggle svg { width: 15px; height: 15px; }
+.icon-sun { display: none; }
+:root[data-theme="light"] .icon-moon { display: none; }
+:root[data-theme="light"] .icon-sun  { display: block; }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .icon-moon { display: none; }
+  :root:not([data-theme="dark"]) .icon-sun  { display: block; }
+}
+
+/* ============================================================
+   hero
+   ============================================================ */
+
+.hero {
+  display: grid;
+  align-items: center;
+  gap: clamp(2.5rem, 6vw, 5rem);
+  grid-template-columns: 1.15fr .85fr;
+  min-height: 100svh;
+  padding-block: calc(64px + clamp(3rem, 9vh, 6rem)) clamp(4rem, 12vh, 8rem);
+}
+@media (max-width: 900px) {
+  .hero { grid-template-columns: 1fr; min-height: auto; }
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  color: var(--text-faint);
+}
+.eyebrow::before {
+  content: "";
+  width: 24px;
+  height: 1px;
+  background: var(--accent-ink);
+}
+
+.hero h1 {
+  margin-block: 1.4rem 0;
+  font-size: clamp(2.15rem, 1.1rem + 4.4vw, 4.1rem);
+}
+.hero h1 em {
+  font-style: normal;
+  color: var(--accent-ink);
+}
+
+.hero-lead {
+  max-width: 46ch;
+  margin-top: 1.5rem;
+  color: var(--text-muted);
+  font-size: clamp(1rem, .95rem + .35vw, 1.1875rem);
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+  margin-top: 2.25rem;
+}
+
+/* firma bajo el eslogan: el nombre, en pequeño y en mono */
+.hero-name {
+  display: inline-flex;
+  align-items: center;
+  gap: .7rem;
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+  color: var(--text-faint);
+}
+.hero-name b {
+  color: var(--text);
+  font-weight: 400;
+  letter-spacing: .06em;
+}
+
+/* botones */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .8rem 1.35rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  font-family: var(--font-display);
+  font-size: .75rem;
+  font-weight: 400;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform .35s var(--ease), background .35s var(--ease),
+              color .35s var(--ease), border-color .35s var(--ease), box-shadow .35s var(--ease);
+}
+.btn:active { transform: translateY(1px); }
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px -12px rgba(204, 255, 0, .55);
+}
+.btn-primary .arrow { transition: transform .35s var(--ease); }
+.btn-primary:hover .arrow { transform: translateX(4px); }
+
+.btn-ghost {
+  border-color: var(--border-hi);
+  color: var(--text-muted);
+}
+.btn-ghost:hover {
+  transform: translateY(-2px);
+  border-color: var(--primary);
+  color: var(--text);
+  background: var(--primary-soft);
+}
+
+/* marco de la foto */
+.portrait {
+  position: relative;
+  justify-self: center;
+  width: min(100%, 380px);
+}
+.portrait::after {
+  content: "";
+  position: absolute;
+  inset: 8%;
+  z-index: -1;
+  background: radial-gradient(ellipse at center, var(--glow) 0%, transparent 70%);
+  filter: blur(34px);
+}
+
+.portrait-frame {
+  position: relative;
+  padding: 1px;
+  border-radius: calc(var(--radius) + 2px);
+  background:
+    conic-gradient(from var(--ang),
+      transparent 0deg 150deg,
+      var(--primary) 215deg,
+      var(--accent) 268deg,
+      transparent 310deg),
+    var(--border-hi);
+  animation: orbit 9s linear infinite;
+}
+@keyframes orbit { to { --ang: 360deg; } }
+
+.portrait-inner {
+  display: grid;
+  place-content: center;
+  gap: .9rem;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--radius);
+  background:
+    linear-gradient(160deg, var(--surface-hi) 0%, var(--surface) 60%, var(--bg-raised) 100%);
+  text-align: center;
+  padding: 1.5rem;
+}
+.portrait-inner svg {
+  width: 34px;
+  height: 34px;
+  justify-self: center;
+  color: var(--text-faint);
+}
+.portrait-inner span {
+  color: var(--text-faint);
+  max-width: 20ch;
+  line-height: 1.5;
+}
+
+/* esquinas técnicas del retrato */
+.portrait-tick {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--accent-ink);
+  opacity: .65;
+}
+.portrait-tick.tl { top: -5px;    left: -5px;   border-right: 0; border-bottom: 0; }
+.portrait-tick.br { bottom: -5px; right: -5px;  border-left: 0;  border-top: 0; }
+
+.portrait-caption {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: .85rem;
+  color: var(--text-faint);
+}
+
+/* ============================================================
+   secciones: columna de etiqueta + columna de contenido
+   ============================================================ */
+
+.section {
+  padding-block: clamp(4.5rem, 11vh, 8rem);
+  border-top: 1px solid var(--border);
+}
+.section-grid {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  gap: clamp(1.75rem, 5vw, 4.5rem);
+}
+@media (max-width: 860px) {
+  .section-grid { grid-template-columns: 1fr; gap: 2rem; }
+}
+
+.section-label {
+  position: sticky;
+  top: 104px;
+  align-self: start;
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  color: var(--text-faint);
+}
+.section-label::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  flex: none;
+  background: var(--primary);
+  transform: rotate(45deg);
+}
+@media (max-width: 860px) {
+  .section-label { position: static; }
+}
+
+.section h2 {
+  font-size: clamp(1.6rem, 1.1rem + 2vw, 2.5rem);
+}
+.prose {
+  display: grid;
+  gap: 1.15rem;
+  max-width: var(--measure);
+  margin-top: 1.75rem;
+  color: var(--text-muted);
+}
+/* trayectoria */
+.cards-head {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  margin-top: 4rem;
+  color: var(--text-faint);
+}
+.cards-head::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 1px;
+  margin-top: 1.5rem;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.card {
+  position: relative;
+  padding: 1.6rem 1.5rem 1.75rem;
+  background: var(--bg-raised);
+  isolation: isolate;
+  transition: background .4s var(--ease);
+}
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 0%), var(--primary-soft), transparent 65%);
+  transition: opacity .45s var(--ease);
+}
+.card:hover { background: var(--surface); }
+.card:hover::before { opacity: 1; }
+
+.card-index {
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+  transition: color .4s var(--ease);
+}
+.card:hover .card-index { color: var(--accent-ink); }
+
+.card h3 {
+  margin-top: 1rem;
+  font-size: 1.0625rem;
+  letter-spacing: -.03em;
+}
+.card-sub {
+  margin-top: .5rem;
+  color: var(--accent-ink);
+  font-family: var(--font-display);
+  font-size: .625rem;
+  font-weight: 400;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+/* clase propia en vez de ".card p": un selector de elemento aquí
+   pisaba el tamaño de .mono en el número de la tarjeta */
+.card-copy {
+  margin-top: .75rem;
+  color: var(--text-faint);
+  font-size: .9375rem;
+  line-height: 1.6;
+}
+.card::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .5s var(--ease);
+}
+.card:hover::after { transform: scaleX(1); }
+
+/* ============================================================
+   contacto
+   ============================================================ */
+
+#contacto { scroll-margin-top: 64px; }
+
+.contact-block {
+  margin-top: 3.5rem;
+  padding-top: 3rem;
+  border-top: 1px solid var(--border);
+}
+
+.contact-mail {
+  display: inline-flex;
+  align-items: baseline;
+  gap: .75rem;
+  margin-top: 1.5rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, .85rem + 1.4vw, 1.85rem);
+  letter-spacing: -.045em;
+  text-decoration: none;
+  color: var(--text);
+  transition: color .35s var(--ease);
+}
+.contact-mail span {
+  display: inline-block;
+  background-image: linear-gradient(var(--accent-ink), var(--accent-ink));
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size .5s var(--ease);
+}
+.contact-mail:hover { color: var(--accent-ink); }
+.contact-mail:hover span { background-size: 100% 1px; }
+
+.socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+  margin-top: 2.25rem;
+  padding: 0;
+  list-style: none;
+}
+.social {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .6rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: transform .35s var(--ease), color .35s var(--ease),
+              border-color .35s var(--ease), background .35s var(--ease);
+}
+.social svg { width: 15px; height: 15px; }
+.social:hover {
+  transform: translateY(-2px);
+  color: var(--text);
+  border-color: var(--border-hi);
+  background: var(--surface-hi);
+}
+
+/* ============================================================
+   pie
+   ============================================================ */
+
+.footer {
+  padding-block: 2.25rem 3rem;
+  border-top: 1px solid var(--border);
+}
+.footer .wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--text-faint);
+}
+.footer-status {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+}
+.footer-status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* ============================================================
+   revelado al hacer scroll
+   ============================================================ */
+
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity .85s var(--ease) var(--delay, 0s),
+    transform .85s var(--ease) var(--delay, 0s);
+}
+[data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+  [data-reveal] { opacity: 1; transform: none; }
+}
+</style>
+</head>
+<body>
+
+<a class="skip" href="#main">Saltar al contenido</a>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="brand" href="#top">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-word">4sys<span class="brand-dim">.me</span></span>
+    </a>
+    <nav class="nav-right" aria-label="Principal">
+      <span class="nav-link nav-soon nav-hide-sm mono" aria-disabled="true">Servicios<i>pronto</i></span>
+      <a class="nav-link nav-hide-sm mono" href="#sobre-mi">Sobre mí</a>
+      <a class="nav-link mono" href="#contacto">Contacto</a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Cambiar tema">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ── hero ───────────────────────────────────────────────── -->
+  <section id="top">
+    <div class="wrap hero">
+      <div>
+        <p class="eyebrow mono" data-reveal>Sistemas y redes</p>
+
+        <h1 data-reveal style="--delay:.08s">
+          Sistemas sólidos.<br>Ideas que <em>escalan</em>.
+        </h1>
+
+        <p class="hero-lead" data-reveal style="--delay:.16s">
+          Empecé en la informática por curiosidad y me quedé en la parte que nadie ve:
+          la que mantiene todo lo demás en pie.
+        </p>
+
+        <div class="hero-actions" data-reveal style="--delay:.24s">
+          <a class="btn btn-primary" href="#sobre-mi">
+            Mi historia <span class="arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="btn btn-ghost" href="#contacto">Contacto</a>
+        </div>
+
+        <p class="hero-name mono" data-reveal style="--delay:.32s">
+          <b>Antonio Madrid Jaén</b>
+        </p>
+      </div>
+
+      <figure class="portrait" data-reveal style="--delay:.4s; margin:0">
+        <div class="portrait-frame">
+          <span class="portrait-tick tl" aria-hidden="true"></span>
+          <span class="portrait-tick br" aria-hidden="true"></span>
+          <div class="portrait-inner">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="2"/>
+              <circle cx="8.8" cy="9" r="1.8"/>
+              <path d="m3 16.5 4.6-4.2a2 2 0 0 1 2.7 0L21 21"/>
+            </svg>
+            <span>Espacio para foto de perfil</span>
+          </div>
+        </div>
+        <figcaption class="portrait-caption mono">
+          <span>Antonio Madrid Jaén</span>
+          <span>4:5</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ── sobre mí + contacto ────────────────────────────────── -->
+  <section class="section" id="sobre-mi">
+    <div class="wrap section-grid">
+      <p class="section-label mono" data-reveal>Sobre mí</p>
+
+      <div>
+        <h2 data-reveal>Cómo llegué hasta aquí.</h2>
+
+        <div class="prose">
+          <p data-reveal style="--delay:.06s">
+            Durante años la informática fue para mí un misterio, y justo por eso me daba
+            tanta curiosidad. Un día decidí dejar de mirarla desde fuera y me matriculé en
+            el grado medio de Sistemas Microinformáticos y Redes.
+          </p>
+          <p data-reveal style="--delay:.12s">
+            Se me daba bien, pero lo que de verdad me enganchó fue la parte de sistemas.
+            Al terminar seguí con ASIR, y ahí se me quitaron las dudas: esto era lo mío.
+          </p>
+          <p data-reveal style="--delay:.18s">
+            Esa misma pasión me llevó a competir. Gané la medalla de plata, segundo puesto,
+            en el concurso regional RMSkills, y la medalla de excelencia en SpainSkills.
+          </p>
+        </div>
+
+        <p class="cards-head mono" data-reveal>Trayectoria</p>
+
+        <div class="cards">
+          <article class="card" data-tilt data-reveal style="--delay:.06s">
+            <p class="card-index mono">01</p>
+            <h3>SMR</h3>
+            <p class="card-sub">Formación profesional de grado medio</p>
+            <p class="card-copy">
+              Sistemas Microinformáticos y Redes. El primer paso, y la confirmación de que
+              la curiosidad iba en serio.
+            </p>
+          </article>
+          <article class="card" data-tilt data-reveal style="--delay:.12s">
+            <p class="card-index mono">02</p>
+            <h3>ASIR</h3>
+            <p class="card-sub">Formación profesional de grado superior</p>
+            <p class="card-copy">
+              Administración de Sistemas Informáticos en Red. Aquí encontré la parte del
+              oficio a la que quería dedicarme.
+            </p>
+          </article>
+          <article class="card" data-tilt data-reveal style="--delay:.18s">
+            <p class="card-index mono">03</p>
+            <h3>RMSkills</h3>
+            <p class="card-sub">Medalla de plata</p>
+            <p class="card-copy">
+              Segundo puesto en el campeonato regional de formación profesional.
+            </p>
+          </article>
+          <article class="card" data-tilt data-reveal style="--delay:.24s">
+            <p class="card-index mono">04</p>
+            <h3>SpainSkills</h3>
+            <p class="card-sub">Medalla de excelencia</p>
+            <p class="card-copy">
+              Reconocimiento en el campeonato nacional de formación profesional.
+            </p>
+          </article>
+        </div>
+
+        <!-- ── contacto ─────────────────────────────────────── -->
+        <div class="contact-block" id="contacto">
+          <p class="section-label mono" data-reveal style="position:static">Contacto</p>
+
+          <h2 data-reveal style="--delay:.06s; margin-top:1.25rem">
+            Hablemos.
+          </h2>
+
+          <p class="prose" data-reveal style="--delay:.12s">
+            Escríbeme por correo o encuéntrame aquí.
+          </p>
+
+          <a class="contact-mail" href="mailto:hola@4sys.me" data-reveal style="--delay:.18s">
+            <span>hola@4sys.me</span>
+          </a>
+
+          <ul class="socials" data-reveal style="--delay:.24s">
+            <li>
+              <a class="social mono" href="https://www.linkedin.com/in/antonio-madrid-it/" rel="me noopener" target="_blank">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM10 9h3.8v1.7h.05c.53-1 1.83-2.05 3.77-2.05C21.4 8.65 22 11.1 22 14.3V21h-4v-6c0-1.4-.03-3.2-2-3.2-2 0-2.3 1.5-2.3 3.1V21h-4z"/></svg>
+                LinkedIn
+              </a>
+            </li>
+            <li>
+              <a class="social mono" href="https://www.youtube.com/@AntonioMadrid-q8i" rel="me noopener" target="_blank">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.75-1.77C18.28 5 12 5 12 5s-6.28 0-7.85.43A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.75 1.77C5.72 19 12 19 12 19s6.28 0 7.85-.43a2.5 2.5 0 0 0 1.75-1.77A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15.1V8.9l5.2 3.1z"/></svg>
+                YouTube
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap mono">
+    <span>© <span id="year">2026</span> Antonio Madrid Jaén</span>
+    <span class="footer-status">4sys.me</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var root = document.documentElement;
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ── tema: recuerda la elección del visitante ─────────────── */
+  var toggle = document.getElementById("theme-toggle");
+
+  function currentTheme() {
+    var stamped = root.getAttribute("data-theme");
+    if (stamped) return stamped;
+    return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  }
+
+  try {
+    var saved = localStorage.getItem("4sys-theme");
+    if (saved === "light" || saved === "dark") root.setAttribute("data-theme", saved);
+  } catch (e) { /* almacenamiento no disponible: se usa el tema del sistema */ }
+
+  toggle.addEventListener("click", function () {
+    var next = currentTheme() === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("4sys-theme", next); } catch (e) {}
+  });
+
+  /* ── barra superior: borde al separarse de arriba ─────────── */
+  var nav = document.getElementById("nav");
+  var ticking = false;
+
+  function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function () {
+      nav.classList.toggle("is-stuck", window.scrollY > 12);
+      ticking = false;
+    });
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  /* ── aparición al entrar en pantalla ──────────────────────── */
+  var targets = document.querySelectorAll("[data-reveal]");
+
+  if (reduced || !("IntersectionObserver" in window)) {
+    targets.forEach(function (el) { el.classList.add("is-in"); });
+  } else {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-in");
+        io.unobserve(entry.target);
+      });
+    }, { rootMargin: "0px 0px -12% 0px", threshold: 0.12 });
+
+    targets.forEach(function (el) { io.observe(el); });
+  }
+
+  /* ── luz que sigue al puntero sobre las tarjetas ───────────── */
+  if (!reduced && window.matchMedia("(hover: hover)").matches) {
+    document.querySelectorAll("[data-tilt]").forEach(function (card) {
+      card.addEventListener("pointermove", function (ev) {
+        var box = card.getBoundingClientRect();
+        card.style.setProperty("--mx", (ev.clientX - box.left) + "px");
+        card.style.setProperty("--my", (ev.clientY - box.top) + "px");
+      });
+    });
+  }
+
+  /* ── año del pie ──────────────────────────────────────────── */
+  document.getElementById("year").textContent = new Date().getFullYear();
+})();
+</script>
+
+</body>
+</html>
