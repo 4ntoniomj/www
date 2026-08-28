@@ -10,8 +10,6 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230B0F19'/%3E%3Crect x='11' y='11' width='10' height='10' fill='%23CCFF00'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- Solo los pesos que la página usa de verdad, y sin bloquear el primer
-     pintado: el texto sale ya con la fuente del sistema y cambia al cargar. -->
 <link rel="stylesheet" media="print" onload="this.media='all'"
       href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300&family=Martian+Mono:wght@300;400;600&display=swap">
 <noscript>
@@ -19,21 +17,14 @@
         href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300&family=Martian+Mono:wght@300;400;600&display=swap">
 </noscript>
 <style>
-/* ============================================================
-   4sys.me — tokens
-   Diseño dark-first: :root define la paleta oscura completa.
-   El modo claro se define en los dos bloques de override.
-   ============================================================ */
 
 :root {
-  /* paleta de marca */
   --obsidian: #0B0F19;
   --slate:    #1E293B;
   --iris:     #4F46E5;
   --lime:     #CCFF00;
   --mist:     #F8FAFC;
 
-  /* roles — modo oscuro (por defecto) */
   --bg:            var(--obsidian);
   --bg-raised:     #10151F;
   --surface:       #141B2A;
@@ -56,11 +47,9 @@
   --halo:          rgba(79, 70, 229, .38);
   --shadow:        0 24px 60px -30px rgba(0, 0, 0, .85);
 
-  /* tipografía */
   --font-display: "Martian Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --font-body:    "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 
-  /* ritmo */
   --gutter: clamp(1.25rem, 5vw, 4rem);
   --measure: 62ch;
   --radius: 6px;
@@ -117,10 +106,6 @@
   --shadow:       0 24px 60px -34px rgba(11, 15, 25, .30);
 }
 
-/* ============================================================
-   base
-   ============================================================ */
-
 *, *::before, *::after { box-sizing: border-box; }
 
 html {
@@ -144,14 +129,6 @@ body {
   overflow-x: clip;
 }
 
-/* ============================================================
-   la red: capa de ambiente fija detrás de TODA la página
-   Nodos y enlaces que se trazan al cargar, tres pings que se
-   expanden y cinco señales con estela que recorren los cables.
-   Va fija, así que al bajar se atraviesa el mismo sitio en vez
-   de pasar por delante de secciones apiladas.
-   ============================================================ */
-
 .net {
   position: fixed;
   inset: 0;
@@ -162,11 +139,6 @@ body {
 }
 .net svg { display: block; width: 100%; height: 100%; }
 
-/* UNA sola capa por encima de la red, con las tres cosas apiladas como
-   fondos: el resplandor arriba, el velo que apaga el centro donde vive el
-   texto, y la retícula técnica debajo. Antes eran tres capas fijas más, dos
-   de ellas con máscara, y el navegador tenía que rehacerlas al desplazar.
-   Esta no cambia nunca: se pinta una vez y se compone. */
 .net-scrim {
   position: fixed;
   inset: 0;
@@ -194,8 +166,6 @@ body {
 }
 @keyframes netdraw { to { stroke-dashoffset: 0; } }
 
-/* los nodos van apagados a propósito: la señal que viaja es la
-   que tiene que destacar, no el punto quieto del extremo */
 .net-node {
   fill: var(--net-node);
   opacity: 0;
@@ -206,10 +176,6 @@ body {
 @keyframes netinh { to { opacity: .7; } }
 .net-node.hot { animation-name: netinh; }
 
-/* Lo único que se mueve vive FUERA del SVG, como elementos diminutos con
-   animación de transform y opacidad. Así el SVG queda quieto y el navegador
-   lo rasteriza una sola vez, en vez de rehacer una capa de pantalla completa
-   en cada fotograma. El JS los coloca en píxeles y les da el recorrido. */
 .sigs { position: absolute; inset: 0; }
 
 .sig, .ping-box {
@@ -230,7 +196,6 @@ body {
   will-change: transform, opacity;
 }
 
-/* con la pestaña oculta no se mueve nada */
 body.paused *,
 body.paused *::before,
 body.paused *::after { animation-play-state: paused !important; }
@@ -288,10 +253,6 @@ a { color: inherit; }
   border-radius: var(--radius);
 }
 
-/* ============================================================
-   navegación
-   ============================================================ */
-
 .nav {
   position: fixed;
   inset: 0 0 auto 0;
@@ -324,7 +285,6 @@ a { color: inherit; }
   letter-spacing: -.03em;
   text-decoration: none;
 }
-/* el logotipo es UN solo hijo del flex, para que el gap no parta "4sys" de ".me" */
 .brand-word { white-space: nowrap; }
 .brand-mark {
   width: 9px;
@@ -361,7 +321,6 @@ a { color: inherit; }
   transition: color .3s var(--ease);
 }
 
-/* "Servicios" todavía no tiene página: se muestra, pero no navega */
 .nav-soon {
   color: var(--text-faint);
   cursor: default;
@@ -390,8 +349,6 @@ a { color: inherit; }
 a.nav-link:hover, a.nav-link:focus-visible { color: var(--text); }
 a.nav-link:hover::after, a.nav-link:focus-visible::after { transform: scaleX(1); }
 
-/* la barra se adelgaza antes de que los enlaces se toquen entre sí:
-   con cuatro elementos, "Servicios" es el primero en sobrar */
 @media (max-width: 960px) { .nav-hide-md { display: none; } }
 
 @media (max-width: 780px) {
@@ -431,12 +388,6 @@ a.nav-link:hover::after, a.nav-link:focus-visible::after { transform: scaleX(1);
   :root:not([data-theme="dark"]) .icon-sun  { display: block; }
 }
 
-/* ============================================================
-   hero
-   ============================================================ */
-
-/* la sección ocupa la pantalla entera y reparte el peso:
-   fila superior, cuerpo centrado y una barra de datos abajo del todo */
 .hero-sec {
   position: relative;
   isolation: isolate;
@@ -446,8 +397,6 @@ a.nav-link:hover::after, a.nav-link:focus-visible::after { transform: scaleX(1);
   padding-top: calc(64px + clamp(2rem, 7vh, 5rem));
 }
 
-/* reglas verticales en el margen: solo aparecen cuando de verdad
-   sobra sitio a los lados, que es justo lo que se veía vacío */
 @media (min-width: 1400px) {
   .hero-sec::before,
   .hero-sec::after {
@@ -487,7 +436,6 @@ a.nav-link:hover::after, a.nav-link:focus-visible::after { transform: scaleX(1);
   letter-spacing: -.01em;
 }
 
-/* cuerpo: texto a la izquierda, retrato a la derecha */
 .hero-main {
   position: relative;
   flex: 1;
@@ -502,9 +450,6 @@ a.nav-link:hover::after, a.nav-link:focus-visible::after { transform: scaleX(1);
   .hero-main { grid-template-columns: 1fr; padding-bottom: 3rem; }
 }
 
-/* el titular es un bloque de cuatro líneas cortas: llena la columna
-   en vertical, que es donde antes había hueco. El segundo tope, en vh,
-   evita que se coma la pantalla en portátiles bajitos. */
 .hero h1 {
   margin-block: clamp(1rem, 2.5vh, 1.5rem) 0;
   font-size: clamp(2.15rem, min(1rem + 5vw, 8vh), 4.5rem);
@@ -514,7 +459,6 @@ a.nav-link:hover::after, a.nav-link:focus-visible::after { transform: scaleX(1);
   color: var(--accent-ink);
 }
 
-/* el titular entra palabra a palabra, no de golpe */
 h1[data-reveal] { opacity: 1; transform: none; transition: none; }
 .hero h1 .w {
   display: inline-block;
@@ -540,7 +484,6 @@ h1[data-reveal].is-in .w { opacity: 1; transform: none; }
   margin-top: clamp(1.25rem, 3.5vh, 2.25rem);
 }
 
-/* firma bajo el eslogan: el nombre, en pequeño y en mono */
 .hero-name {
   display: inline-flex;
   align-items: center;
@@ -556,7 +499,6 @@ h1[data-reveal].is-in .w { opacity: 1; transform: none; }
   letter-spacing: .06em;
 }
 
-/* botones */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -602,8 +544,6 @@ h1[data-reveal].is-in .w { opacity: 1; transform: none; }
   .btn { min-height: 44px; }
 }
 
-/* la figura recortada se apoya directamente sobre la página: sin tarjeta
-   ni panel, con la red pasando por detrás */
 .portrait {
   position: relative;
   justify-self: center;
@@ -611,9 +551,6 @@ h1[data-reveal].is-in .w { opacity: 1; transform: none; }
   width: min(100%, 430px, calc((100svh - 300px) * .74));
 }
 
-/* foco detrás de la silueta. En oscuro es el resplandor índigo de la marca;
-   en claro tiene que oscurecer, o la camiseta blanca se come el contorno
-   contra un fondo casi blanco. */
 .portrait::before {
   content: "";
   position: absolute;
@@ -622,7 +559,6 @@ h1[data-reveal].is-in .w { opacity: 1; transform: none; }
   background: radial-gradient(ellipse at 50% 56%, var(--halo) 0%, transparent 70%);
 }
 
-/* la línea sobre la que se apoya, con la marca de acento en el arranque */
 .portrait::after {
   content: "";
   position: absolute;
@@ -638,19 +574,13 @@ h1[data-reveal].is-in .w { opacity: 1; transform: none; }
   display: block;
   width: 100%;
   height: auto;
-  /* el recorte del torso se disuelve en la línea en vez de cortarse en seco */
   -webkit-mask-image: linear-gradient(to bottom, #000 84%, transparent 100%);
           mask-image: linear-gradient(to bottom, #000 84%, transparent 100%);
 }
 
-/* ============================================================
-   secciones: columna de etiqueta + columna de contenido
-   ============================================================ */
-
 .section {
   padding-block: clamp(4.5rem, 11vh, 8rem);
   border-top: 1px solid var(--border);
-  /* cualquier ancla queda por debajo de la barra fija */
   scroll-margin-top: 64px;
 }
 .section-grid {
@@ -694,7 +624,6 @@ h1[data-reveal].is-in .w { opacity: 1; transform: none; }
   color: var(--text-muted);
 }
 
-/* trayectoria */
 .cards-head {
   display: flex;
   align-items: center;
@@ -760,8 +689,6 @@ h1[data-reveal].is-in .w { opacity: 1; transform: none; }
   letter-spacing: .14em;
   text-transform: uppercase;
 }
-/* clase propia en vez de ".card p": un selector de elemento aquí
-   pisaba el tamaño de .mono en el número de la tarjeta */
 .card-copy {
   margin-top: .75rem;
   color: var(--text-faint);
@@ -781,14 +708,6 @@ h1[data-reveal].is-in .w { opacity: 1; transform: none; }
   transition: transform .5s var(--ease);
 }
 .card:hover::after { transform: scaleX(1); }
-
-/* ============================================================
-   con qué trabajo
-   Filas separadas por filetes: la clave a la izquierda, las piezas
-   a la derecha. Deliberadamente distinto de la retícula de tarjetas
-   de la sección anterior, para que no parezca la misma plantilla
-   estampada dos veces seguidas.
-   ============================================================ */
 
 .stack-lead {
   max-width: 52ch;
@@ -904,10 +823,6 @@ h1[data-reveal].is-in .w { opacity: 1; transform: none; }
   background: var(--surface-hi);
 }
 
-/* ============================================================
-   pie
-   ============================================================ */
-
 .footer {
   padding-block: 2.25rem 3rem;
   border-top: 1px solid var(--border);
@@ -939,10 +854,6 @@ h1[data-reveal].is-in .w { opacity: 1; transform: none; }
   background: var(--accent);
 }
 
-/* ============================================================
-   revelado al hacer scroll
-   ============================================================ */
-
 [data-reveal] {
   opacity: 0;
   transform: translateY(18px);
@@ -971,7 +882,6 @@ h1[data-reveal].is-in .w { opacity: 1; transform: none; }
 
 <a class="skip" href="#main">Saltar al contenido</a>
 
-<!-- la red: ambiente fijo detrás de toda la página -->
 <div class="net" aria-hidden="true">
   <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" fill="none">
     <g stroke-linecap="round" stroke-linejoin="round">
@@ -1032,12 +942,10 @@ h1[data-reveal].is-in .w { opacity: 1; transform: none; }
 
 <main id="main">
 
-  <!-- ── hero ───────────────────────────────────────────────── -->
   <section class="hero-sec hero" id="top">
 
     <div class="wrap hero-main">
       <div>
-        <!-- una sola palabra dentro del flex: si no, el gap parte "4sys" de ".me" -->
         <p class="eyebrow" data-reveal><span class="eyebrow-word">4sys<span class="brand-dim">.me</span></span></p>
 
         <h1 data-reveal>
@@ -1075,7 +983,6 @@ h1[data-reveal].is-in .w { opacity: 1; transform: none; }
 
   </section>
 
-  <!-- ── sobre mí + contacto ────────────────────────────────── -->
   <section class="section" id="sobre-mi">
     <div class="wrap section-grid">
       <p class="section-label mono" data-reveal>Sobre mí</p>
@@ -1142,7 +1049,6 @@ h1[data-reveal].is-in .w { opacity: 1; transform: none; }
     </div>
   </section>
 
-  <!-- ── con qué trabajo ────────────────────────────────────── -->
   <section class="section" id="herramientas">
     <div class="wrap section-grid">
       <p class="section-label mono" data-reveal>Con qué trabajo</p>
@@ -1155,15 +1061,6 @@ h1[data-reveal].is-in .w { opacity: 1; transform: none; }
           según lo que pida cada proyecto.
         </p>
 
-        <!-- ════════════════════════════════════════════════════════════
-             RELLENAR: esto son ejemplos, no una lista real todavía.
-             Cambia los nombres de las áreas y las etiquetas de dentro por
-             lo que uses de verdad. Para añadir una etiqueta, copia una
-             línea <li class="chip mono">…</li>. Para añadir un área entera,
-             copia un bloque <li class="stack-row">…</li> y sube el número.
-             Quita las que no te encajen: es mejor una lista corta y cierta
-             que una larga que no puedas defender en una entrevista.
-             ════════════════════════════════════════════════════════════ -->
         <ul class="stack">
           <li class="stack-row" data-reveal style="--delay:.06s">
             <div class="stack-key">
@@ -1220,7 +1117,6 @@ h1[data-reveal].is-in .w { opacity: 1; transform: none; }
     </div>
   </section>
 
-  <!-- ── contacto ──────────────────────────────────────────── -->
   <section class="section" id="contacto">
     <div class="wrap section-grid">
       <p class="section-label mono" data-reveal>Contacto</p>
@@ -1271,7 +1167,6 @@ h1[data-reveal].is-in .w { opacity: 1; transform: none; }
   var root = document.documentElement;
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* ── tema: recuerda la elección del visitante ─────────────── */
   var toggle = document.getElementById("theme-toggle");
 
   function currentTheme() {
@@ -1283,7 +1178,7 @@ h1[data-reveal].is-in .w { opacity: 1; transform: none; }
   try {
     var saved = localStorage.getItem("4sys-theme");
     if (saved === "light" || saved === "dark") root.setAttribute("data-theme", saved);
-  } catch (e) { /* almacenamiento no disponible: se usa el tema del sistema */ }
+  } catch (e) {}
 
   toggle.addEventListener("click", function () {
     var next = currentTheme() === "dark" ? "light" : "dark";
@@ -1291,7 +1186,6 @@ h1[data-reveal].is-in .w { opacity: 1; transform: none; }
     try { localStorage.setItem("4sys-theme", next); } catch (e) {}
   });
 
-  /* ── barra superior: borde al separarse de arriba ─────────── */
   var nav = document.getElementById("nav");
   var ticking = false;
 
@@ -1306,9 +1200,6 @@ h1[data-reveal].is-in .w { opacity: 1; transform: none; }
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
-  /* ── aparición al entrar en pantalla ──────────────────────── */
-  /* El hero se muestra siempre al cargar: parte de él vive en el
-     último tramo de la pantalla, donde el observador no dispara. */
   var hero = document.querySelector(".hero-sec");
   var targets = [].filter.call(
     document.querySelectorAll("[data-reveal]"),
@@ -1336,9 +1227,6 @@ h1[data-reveal].is-in .w { opacity: 1; transform: none; }
     targets.forEach(function (el) { io.observe(el); });
   }
 
-  /* ── luz que sigue al puntero sobre las tarjetas ───────────── */
-  /* una escritura por fotograma como mucho: el puntero dispara muchos más
-     eventos que fotogramas, y cada uno repintaba el degradado de la tarjeta */
   if (!reduced && window.matchMedia("(hover: hover)").matches) {
     var pending = null;
 
@@ -1355,14 +1243,13 @@ h1[data-reveal].is-in .w { opacity: 1; transform: none; }
     });
   }
 
-  /* ── hora local en España, en la fila superior del hero ───── */
   var clock = document.getElementById("clock");
   var fmt = null;
   try {
     fmt = new Intl.DateTimeFormat("es-ES", {
       timeZone: "Europe/Madrid", hour: "2-digit", minute: "2-digit", hour12: false
     });
-  } catch (e) { /* sin zonas horarias: se oculta el reloj */ }
+  } catch (e) {}
 
   if (fmt) {
     (function tick() {
@@ -1373,17 +1260,9 @@ h1[data-reveal].is-in .w { opacity: 1; transform: none; }
     clock.parentNode.style.display = "none";
   }
 
-  /* ── las señales que recorren la red ────────────────────────
-     El SVG solo dibuja cables y nodos, y se queda quieto. Lo que se
-     mueve son estos puntos, colocados en píxeles y animados solo con
-     transform y opacidad, que es lo único que el navegador sabe
-     resolver sin repintar. Coordenadas en el sistema del viewBox
-     (1600 x 1000); el mapeo a pantalla se rehace al cambiar de tamaño. */
   var net  = document.querySelector(".net");
   var sigs = document.querySelector(".sigs");
 
-  /* cada recorrido: los tres puntos del cable, la duración y en qué
-     punto del ciclo arranca (0 a 1), para que no salgan todas a la vez */
   var RUTAS = [
     { p: [[60, 180], [330, 120], [860, 90]],       dur: 13, fase: .31 },
     { p: [[560, 960], [880, 820], [1240, 880]],    dur: 11, fase: .64 },
@@ -1392,7 +1271,6 @@ h1[data-reveal].is-in .w { opacity: 1; transform: none; }
     { p: [[70, 760], [250, 930], [560, 960]],      dur: 10, fase: .50 }
   ];
 
-  /* los nodos que emiten un pulso */
   var PINGS = [[860, 90, 0], [880, 820, 2.6], [1380, 520, 4.4]];
 
   var vivas = [];
@@ -1417,14 +1295,12 @@ h1[data-reveal].is-in .w { opacity: 1; transform: none; }
     var m = mapa();
 
     RUTAS.forEach(function (ruta) {
-      // el quiebre cae donde toca por longitud, para que la velocidad no cambie
       var d1 = punto(ruta.p[0], ruta.p[1]);
       var corte = d1 / (d1 + punto(ruta.p[1], ruta.p[2]));
       var xy = ruta.p.map(function (p) {
         return "translate3d(" + m.x(p[0]).toFixed(1) + "px," + m.y(p[1]).toFixed(1) + "px,0)";
       });
 
-      // la cabeza y un punto de estela algo por detrás y más apagado
       [[6, .95, 0], [4.2, .42, .022]].forEach(function (cfg) {
         var el = document.createElement("i");
         el.className = "sig";
@@ -1483,7 +1359,6 @@ h1[data-reveal].is-in .w { opacity: 1; transform: none; }
     }, { passive: true });
   }
 
-  /* si el visitante cambia de idea sobre el movimiento, se atiende al vuelo */
   window.matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", function (ev) {
     if (!net || !sigs) return;
     if (ev.matches) {
@@ -1495,13 +1370,11 @@ h1[data-reveal].is-in .w { opacity: 1; transform: none; }
     }
   });
 
-  /* con la pestaña oculta no corre nada */
   document.addEventListener("visibilitychange", function () {
     document.body.classList.toggle("paused", document.hidden);
     vivas.forEach(function (a) { document.hidden ? a.pause() : a.play(); });
   });
 
-  /* ── año del pie ──────────────────────────────────────────── */
   document.getElementById("year").textContent = new Date().getFullYear();
 })();
 </script>
